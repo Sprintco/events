@@ -7,8 +7,8 @@ import { AppShell } from "@/components/app-shell";
 import { AdminSide, AdminTop } from "@/components/admin-slots";
 import { SiteFooter } from "@/components/site-footer";
 import { ChatWidget } from "@/components/chat-widget";
-import { SmartsuppWidget } from "@/components/smartsupp-widget";
-import { SMARTSUPP_CHAT_KEY } from "@/lib/smartsupp/const";
+import { TawkWidget } from "@/components/tawk-widget";
+import { TAWK_ENABLED, TAWK_PROPERTY_ID, TAWK_WIDGET_ID } from "@/lib/tawk/const";
 import { SITE_NAME, SITE_URL, pageMeta } from "@/lib/seo";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -61,8 +61,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </AppShell>
         <Suspense fallback={null}>
-          {/* With a Smartsupp key set, Smartsupp replaces the built-in chat. */}
-          {SMARTSUPP_CHAT_KEY ? <SmartsuppWidget chatKey={SMARTSUPP_CHAT_KEY} /> : <ChatWidget />}
+          {/* With the tawk.to ids set, tawk.to replaces the built-in chat. */}
+          {TAWK_ENABLED ? <TawkWidget propertyId={TAWK_PROPERTY_ID} widgetId={TAWK_WIDGET_ID} /> : <ChatWidget />}
         </Suspense>
       </body>
     </html>

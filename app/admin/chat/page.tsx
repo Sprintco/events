@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentAdmin } from "@/lib/auth";
 import { Inbox } from "./inbox";
-import { SMARTSUPP_CHAT_KEY } from "@/lib/smartsupp/const";
-import { SmartsuppConversations } from "../smartsupp-panels";
+import { TAWK_ENABLED } from "@/lib/tawk/const";
+import { TawkConversations } from "../tawk-panels";
 
 async function ChatGate() {
   const me = await currentAdmin();
@@ -14,11 +14,9 @@ async function ChatGate() {
     <main className="px-4 sm:px-6 py-10">
       <Link href="/admin" className="text-sm text-muted-foreground hover:text-foreground">← Dashboard</Link>
       <h1 className="mt-2 text-3xl font-bold">Support inbox</h1>
-      {SMARTSUPP_CHAT_KEY ? (
+      {TAWK_ENABLED ? (
         <div className="mt-6 max-w-2xl">
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
-            <SmartsuppConversations size={25} heading={false} />
-          </Suspense>
+          <TawkConversations heading={false} />
         </div>
       ) : (
         <Inbox />
