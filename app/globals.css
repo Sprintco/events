@@ -251,6 +251,14 @@ html[data-text="xl"] { font-size: 20px; }
   --sidebar-border: #ddd2ba;
 }
 
+/* Header logo: light artwork (black text) is the default, also with no data-theme set.
+   Dark and black themes swap to the white-text artwork. Both <img> are always rendered. */
+.logo-on-dark { display: none; }
+[data-theme="dark"] .logo-on-light,
+[data-theme="black"] .logo-on-light { display: none; }
+[data-theme="dark"] .logo-on-dark,
+[data-theme="black"] .logo-on-dark { display: block; }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
