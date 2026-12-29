@@ -36,8 +36,27 @@ function Logo() {
   return (
     <Link
       href="/"
-      className="rounded-full border bg-background px-3 py-1.5 text-base font-extrabold tracking-tight sm:px-4 sm:text-lg">
-      Adult<span className="text-primary">Friend</span>Finder
+      className="flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+      {/* Both variants are always in the HTML; CSS (.logo-on-* in globals.css) shows the one that
+          suits the active theme, so there is no flash when the pre-paint theme script runs.
+          Height: h-7 (28px) on mobile, sm:h-8 (32px) from 640px up. Width follows the 596x130 ratio. */}
+      {/* eslint-disable @next/next/no-img-element */}
+      <img
+        src="/asset/logo-on-light.png"
+        alt="AdultFriendFinder"
+        width={596}
+        height={130}
+        className="logo-on-light h-7 w-auto sm:h-8"
+      />
+      <img
+        src="/asset/logo-on-dark.png"
+        alt=""
+        aria-hidden="true"
+        width={596}
+        height={130}
+        className="logo-on-dark h-7 w-auto sm:h-8"
+      />
+      {/* eslint-enable @next/next/no-img-element */}
     </Link>
   );
 }

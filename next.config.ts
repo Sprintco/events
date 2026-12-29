@@ -5,26 +5,27 @@ const isDev = process.env.NODE_ENV !== "production";
 /**
  * Content Security Policy.
  * - Scripts: Next.js and our pre-paint script are inline, so 'unsafe-inline' is needed (a per-request nonce would force every
- *   page to render dynamically and defeat cacheComponents). Third-party script hosts are limited to Smartsupp.
- * - Smartsupp domains follow https://help.smartsupp.com/en/articles/12647653 (CSP v2).
+ *   page to render dynamically and defeat cacheComponents). Third-party script hosts are limited to tawk.to.
+ * - tawk.to hosts follow https://help.tawk.to/article/why-are-images-not-showing-up-in-the-widget
  * - Cover images are served from our own /media route; fonts are self-hosted by next/font.
  * - Development additionally needs 'unsafe-eval' and websockets for hot reload.
  */
-const smartsupp = ["https://*.smartsupp.com", "https://*.smartsuppchat.com", "https://*.smartsuppcdn.com"];
+const tawk = "https://*.tawk.to";
+const tawkWs = "wss://*.tawk.to";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ""}${smartsupp.join(" ")}`,
-  `style-src 'self' 'unsafe-inline' https://*.smartsuppcdn.com`,
-  // Smartsupp shows agent photos and visitor uploads from several hosts, so images may come from any https origin.
+  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ""}${tawk} https://cdn.jsdelivr.net`,
+  `style-src 'self' 'unsafe-inline' ${tawk} https://fonts.googleapis.com https://cdn.jsdelivr.net`,
+  // The tawk.to widget shows agent photos and visitor uploads from several hosts, so images may come from any https origin.
   "img-src 'self' data: blob: https:",
-  `font-src 'self' data: https://*.smartsuppcdn.com`,
-  `media-src 'self' https://*.smartsuppcdn.com`,
-  `connect-src 'self' wss://*.smartsupp.com ${smartsupp.join(" ")}${isDev ? " ws: http://localhost:*" : ""}`,
-  `frame-src ${smartsupp.join(" ")}`,
+  `font-src 'self' data: ${tawk} https://fonts.gstatic.com`,
+  "media-src 'self'",
+  `connect-src 'self' ${tawk} ${tawkWs}${isDev ? " ws: http://localhost:*" : ""}`,
+  `frame-src ${tawk}`,
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  `form-action 'self' ${tawk}`,
   "frame-ancestors 'none'",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
