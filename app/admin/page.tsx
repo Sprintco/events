@@ -8,8 +8,9 @@ import { db, type EventRow, formatPrice } from "@/lib/db";
 import { logout } from "./actions";
 import { EventForm } from "./event-form";
 import { ConfirmDelete } from "./confirm-delete";
-import { TAWK_ENABLED } from "@/lib/tawk/const";
+import { getChatProvider } from "@/lib/chat-provider";
 import { TawkConversations, TawkStats } from "./tawk-panels";
+import { SmartsuppConversations, SmartsuppStats } from "./smartsupp-panels";
 
 const dayFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" });
 const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" });
@@ -84,6 +85,7 @@ async function Dashboard() {
   if (!me) redirect("/admin/login");
   if (me.must_change) redirect("/admin/account");
   const sql = await db();
+  const providerPending = getChatProvider(); // which live chat is on; resolved with the other queries below
   // Chats I can see: nobody has taken them yet, or they are mine.
   const myId = me.id;
 
@@ -123,6 +125,7 @@ async function Dashboard() {
   const days = lastSevenDays(perDay);
   const peak = Math.max(1, ...days.map((d) => d.n));
   const waiting = chat[0]?.waiting ?? 0;
+  const provider = await providerPending;
 
   return (
     <main className="px-4 py-8 sm:px-6 sm:py-10">
@@ -134,6 +137,9 @@ async function Dashboard() {
         <Link href="/" className="rounded-full border px-4 py-2 text-sm font-medium hover:bg-secondary">View site</Link>
         {me.role === "super" && (
           <Link href="/admin/team" className="rounded-full border px-4 py-2 text-sm font-medium hover:bg-secondary">Team</Link>
+        )}
+        {me.role === "super" && (
+          <Link href="/admin/system" className="rounded-full border px-4 py-2 text-sm font-medium hover:bg-secondary">System</Link>
         )}
         <Link href="/admin/account" className="rounded-full border px-4 py-2 text-sm font-medium hover:bg-secondary">Account</Link>
         <Link href="/admin/chat" className="relative rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
@@ -150,7 +156,11 @@ async function Dashboard() {
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={CalendarDays} label="Upcoming" value={upcoming.length} hint={`${events.length} events in total`} />
         <Stat icon={Eye} label="Views, 7 days" value={totalViews.toLocaleString("en-US")} hint="Event page visits" />
-        {TAWK_ENABLED ? (
+        {provider === "smartsupp" ? (
+          <Suspense fallback={<div className="col-span-2 h-28 animate-pulse rounded-2xl bg-muted" />}>
+            <SmartsuppStats />
+          </Suspense>
+        ) : provider === "tawk" ? (
           <TawkStats />
         ) : (
           <>
@@ -162,7 +172,11 @@ async function Dashboard() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[360px_1fr]">
         <div className="space-y-6">
-          {TAWK_ENABLED ? (
+          {provider === "smartsupp" ? (
+            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
+              <SmartsuppConversations />
+            </Suspense>
+          ) : provider === "tawk" ? (
             <TawkConversations />
           ) : (
           <section className="rounded-2xl border bg-card p-4">

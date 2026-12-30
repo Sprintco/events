@@ -5,24 +5,29 @@ const isDev = process.env.NODE_ENV !== "production";
 /**
  * Content Security Policy.
  * - Scripts: Next.js and our pre-paint script are inline, so 'unsafe-inline' is needed (a per-request nonce would force every
- *   page to render dynamically and defeat cacheComponents). Third-party script hosts are limited to tawk.to.
- * - tawk.to hosts follow https://help.tawk.to/article/why-are-images-not-showing-up-in-the-widget
+ *   page to render dynamically and defeat cacheComponents). Third-party script hosts are limited to the live chats.
+ * - Both live chats are allowed, because the system admin can switch between them without a redeploy (/admin/system).
+ *   tawk.to hosts: https://help.tawk.to/article/why-are-images-not-showing-up-in-the-widget
+ *   Smartsupp hosts: https://help.smartsupp.com/en/articles/12647653 (CSP v2)
  * - Cover images are served from our own /media route; fonts are self-hosted by next/font.
  * - Development additionally needs 'unsafe-eval' and websockets for hot reload.
  */
 const tawk = "https://*.tawk.to";
 const tawkWs = "wss://*.tawk.to";
+const smartsupp = ["https://*.smartsupp.com", "https://*.smartsuppchat.com", "https://*.smartsuppcdn.com"].join(" ");
+const smartsuppWs = "wss://*.smartsupp.com";
+const smartsuppCdn = "https://*.smartsuppcdn.com";
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ""}${tawk} https://cdn.jsdelivr.net`,
-  `style-src 'self' 'unsafe-inline' ${tawk} https://fonts.googleapis.com https://cdn.jsdelivr.net`,
-  // The tawk.to widget shows agent photos and visitor uploads from several hosts, so images may come from any https origin.
+  `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ""}${tawk} https://cdn.jsdelivr.net ${smartsupp}`,
+  `style-src 'self' 'unsafe-inline' ${tawk} https://fonts.googleapis.com https://cdn.jsdelivr.net ${smartsuppCdn}`,
+  // The chat widgets show agent photos and visitor uploads from several hosts, so images may come from any https origin.
   "img-src 'self' data: blob: https:",
-  `font-src 'self' data: ${tawk} https://fonts.gstatic.com`,
-  "media-src 'self'",
-  `connect-src 'self' ${tawk} ${tawkWs}${isDev ? " ws: http://localhost:*" : ""}`,
-  `frame-src ${tawk}`,
+  `font-src 'self' data: ${tawk} https://fonts.gstatic.com ${smartsuppCdn}`,
+  `media-src 'self' ${smartsuppCdn}`,
+  `connect-src 'self' ${tawk} ${tawkWs} ${smartsuppWs} ${smartsupp}${isDev ? " ws: http://localhost:*" : ""}`,
+  `frame-src ${tawk} ${smartsupp}`,
   "object-src 'none'",
   "base-uri 'self'",
   `form-action 'self' ${tawk}`,
