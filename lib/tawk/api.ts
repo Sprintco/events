@@ -22,5 +22,7 @@ declare global {
     __tawkStateBound?: boolean;
     /** Last chat state announced by tawk.to's callbacks (true while the chat window is open). */
     __tawkMax?: boolean;
+    /** True when the site's own details form is used (tawk.to's round button is then kept hidden and the pill opens the chat). */
+    __tawkOwn?: boolean;
   }
 }

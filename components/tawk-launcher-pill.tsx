@@ -50,12 +50,25 @@ const mobileBottom = MOBILE_BESIDE_BUTTON
   ? centred(MOBILE_TAWK_BOTTOM)
   : `max(${MOBILE_TAWK_BOTTOM + TAWK_BUTTON + GAP}px, calc(${MOBILE_NAV_HEIGHT + MOBILE_NAV_CLEARANCE}px + env(safe-area-inset-bottom, 0px)))`;
 
-const CSS = `
-.tawk-pill{position:fixed;z-index:${PILL_Z_INDEX};height:${PILL_HEIGHT}px;right:${mobileRight};bottom:${mobileBottom}}
-@media (min-width:${DESKTOP_MIN_WIDTH}px){.tawk-pill{right:${beside(TAWK_RIGHT)};bottom:${centred(TAWK_BOTTOM)}}}
+const ANIMATION = `
 @media (prefers-reduced-motion:no-preference){.tawk-pill{animation:tawk-pill-in .35s ease-out both}}
 @keyframes tawk-pill-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;
+
+const CSS = `
+.tawk-pill{position:fixed;z-index:${PILL_Z_INDEX};height:${PILL_HEIGHT}px;right:${mobileRight};bottom:${mobileBottom}}
+@media (min-width:${DESKTOP_MIN_WIDTH}px){.tawk-pill{right:${beside(TAWK_RIGHT)};bottom:${centred(TAWK_BOTTOM)}}}
+${ANIMATION}`;
+
+/**
+ * Own-form mode: tawk's round button is hidden, so the pill takes its place (same corner, same vertical centre)
+ * instead of sitting beside it. On mobile it stays above the nav bar.
+ */
+const OWN_MOBILE_BOTTOM = `calc(${MOBILE_NAV_HEIGHT + MOBILE_NAV_CLEARANCE}px + env(safe-area-inset-bottom, 0px))`;
+const CSS_OWN = `
+.tawk-pill{position:fixed;z-index:${PILL_Z_INDEX};height:${PILL_HEIGHT}px;right:${MOBILE_TAWK_RIGHT}px;bottom:${OWN_MOBILE_BOTTOM}}
+@media (min-width:${DESKTOP_MIN_WIDTH}px){.tawk-pill{right:${TAWK_RIGHT}px;bottom:${centred(TAWK_BOTTOM)}}}
+${ANIMATION}`;
 
 /* ------------------------------------------------------------------------------------------------ */
 
@@ -139,7 +152,7 @@ function subscribe(onChange: () => void) {
  * Shown only while the widget is loaded, minimized and visible, on public pages, and until the visitor dismisses it.
  * Clicking it fires `open-support-chat`, which TawkWidget turns into showWidget() + maximize().
  */
-export function TawkLauncherPill() {
+export function TawkLauncherPill({ ownForm = false }: { ownForm?: boolean }) {
   const pathname = usePathname();
   const inAdmin = pathname.startsWith("/admin");
   const state = useSyncExternalStore(subscribe, snapshot, () => "server|0");
@@ -151,14 +164,15 @@ export function TawkLauncherPill() {
   }, [pathname]);
 
   const [chat, visibility, dismissed] = state.split("|");
-  const show = !inAdmin && chat === "min" && visibility === "shown" && dismissed === "0";
+  // In own-form mode tawk's button is kept hidden on purpose, so "hidden" does not mean "do not show the pill".
+  const show = !inAdmin && chat === "min" && (ownForm || visibility === "shown") && dismissed === "0";
   if (!show) return null;
 
   const focus =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
   return (
     <>
-      <style>{CSS}</style>
+      <style>{ownForm ? CSS_OWN : CSS}</style>
       <div
         className="tawk-pill inline-flex items-stretch rounded-full shadow-lg shadow-black/25"
         style={{ backgroundColor: TAWK_COLOR, color: "#ffffff" }}>
